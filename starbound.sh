@@ -19,6 +19,7 @@ CONTAINER_ABORT_RECORD="${DIR_SERVER_ROOT}/abort.log"
 CONTAINER_ABORT_MAX=3
 
 CONTAINER_HALT() {
+    rm -f "${CONTAINER_ABORT_RECORD}"
     trap "exit 0" SIGINT
     echo "⏸️ HALT: $*"
     while true; do
@@ -38,7 +39,6 @@ CONTAINER_ABORT() {
     echo "❌ ABORT (${CONTAINER_ABORT_COUNT}/${CONTAINER_ABORT_MAX}): $*" >&2
     echo "${CONTAINER_ABORT_COUNT}" > "${CONTAINER_ABORT_RECORD}"
     if [[ $CONTAINER_ABORT_COUNT -ge $CONTAINER_ABORT_MAX ]]; then
-        rm -f "${CONTAINER_ABORT_RECORD}"
         CONTAINER_HALT "Failing too much, manual restart required."
     fi
     sleep 0.5 # Yeah, this gives time for tee to write
@@ -142,7 +142,7 @@ else
     source "${PATH_CONFIG_ENV}"
 fi
 
-if ! jq -e . "${PATH_CONFIG_SBINIT}" >> "$PATH_LOG" 2>&1; then
+if [[ ! -f "${PATH_CONFIG_SBINIT}" ]]; then
     echo "🚧 Creating sbinit config file..."
     tee "${PATH_CONFIG_SBINIT}" <<EOF >/dev/null
 {
@@ -159,14 +159,17 @@ if ! jq -e . "${PATH_CONFIG_SBINIT}" >> "$PATH_LOG" 2>&1; then
 }
 EOF
 else
-    echo "🚧 Updating sbinit config file..."
+    echo "🚧 Updating data paths in sbinit config file..."
+fi
+if ! jq -e . "${PATH_CONFIG_SBINIT}" >> "$PATH_LOG" 2>&1; then
+    CONTAINER_HALT "Invalid ${PATH_CONFIG_SBINIT}, please fix or delete it and restart container."
 fi
 SBINIT_JSON=$(jq --arg O "${DIR_SERVER_ROOT}/osb/assets" \
                  --arg A "${DIR_DATA_ROOT}/asset" \
                  --arg M "${DIR_DATA_ROOT}/mods" \
                  --arg S "${DIR_DATA_ROOT}/storage" \
                  '.assetDirectories=[$O, $A, $M] | .storageDirectory=$S' \
-                 "${PATH_CONFIG_SBINIT}") || CONTAINER_ABORT "Invalid ${PATH_CONFIG_SBINIT}"
+                 "${PATH_CONFIG_SBINIT}") || CONTAINER_HALT "Invalid ${PATH_CONFIG_SBINIT}, please fix or delete it and restart container."
 echo "$SBINIT_JSON" > "${PATH_CONFIG_SBINIT}"
 
 # Decide how to run programs.
@@ -481,7 +484,6 @@ fi
 
 if [[ ${LAUNCH_GAME,,} == true ]]; then
     if [[ ! -f "${DIR_DATA_ROOT}/asset/packed.pak" ]]; then
-        rm -f "${CONTAINER_ABORT_RECORD}"
         CONTAINER_HALT "packed.pak is missing from ${DIR_DATA_ROOT}/asset, and UPDATE_RETAIL_ASSET is not enabled. Please install packed.pak and restart the container."
     else
         echo "  🔧 Removing old symlinks..."
