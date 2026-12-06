@@ -147,6 +147,10 @@ if [[ ! -f "${PATH_CONFIG_SBINIT}" ]]; then
     tee "${PATH_CONFIG_SBINIT}" <<EOF >/dev/null
 {
     "assetDirectories": [],
+    "assetsSettings": {
+        "missingImage" : "/assetmissing.png",
+        "missingAudio" : "/assetmissing.wav"
+    },
     "defaultConfiguration": {
         "allowAssetsMismatch": true,
         "gameServerBind": "*",

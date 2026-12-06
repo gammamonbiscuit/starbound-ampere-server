@@ -1,5 +1,9 @@
 {
     "assetDirectories": [],
+    "assetsSettings": {
+        "missingImage" : "/assetmissing.png",
+        "missingAudio" : "/assetmissing.wav"
+    },
     "defaultConfiguration": {
         "allowAssetsMismatch": true,
         "gameServerBind": "*",
