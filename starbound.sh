@@ -188,26 +188,31 @@ fi
 # Backup save data on start.
 if [[ ${BACKUP_ENABLED,,} == true ]]; then
     echo "💾 Backup enabled."
+    rm -f "${DIR_DATA_ROOT}/backup/"zi??????
     BACKUP_LATEST=$(find "${DIR_DATA_ROOT}/backup" -type f | grep -E "\/universe_[0-9]{10}.zip$" | sort -r | head -1 | sed -r "s/.*\/universe_([0-9]{10}).zip$/\1/g")
     BACKUP_COOLNESS=$(($(date +%s) - ${BACKUP_LATEST:-0}))
     if [[ $BACKUP_COOLNESS -lt $BACKUP_COOLDOWN ]]; then
         echo "  ❌ There are archive(s) younger than $BACKUP_COOLDOWN seconds ($BACKUP_COOLNESS s), skipping backup task."
     else
         BACKUP_NEWFILE="${DIR_DATA_ROOT}/backup/universe_$(date +%s).zip"
-        pushd ${DIR_DATA_ROOT} > /dev/null
+        pushd "${DIR_DATA_ROOT}" > /dev/null
         echo "  📁 Save file"
-        zip $BACKUP_NEWFILE -9or "./storage" -x "*/starbound_server.log.*"
+        zip "${BACKUP_NEWFILE}" -9or "./storage" -x "*/starbound_server.log.*"
         if [[ ${BACKUP_MODS_MANUAL,,} == true ]]; then
             echo "  📁 Manual mods"
-            zip $BACKUP_NEWFILE -9uor "./mods" -i "*.pak" -x "*/workshop-*.pak"
+            zip "${BACKUP_NEWFILE}" -9uor "./mods" -i "*.pak" -x "*/workshop-*.pak"
         fi
         if [[ ${BACKUP_MODS_WORKSHOP,,} == true ]]; then
             echo "  📁 Workshop mods"
-            zip $BACKUP_NEWFILE -9uor "./mods" -i "*/workshop-*.pak"
+            zip "${BACKUP_NEWFILE}" -9uor "./mods" -i "*/workshop-*.pak"
         fi
         popd > /dev/null
-        echo "  ✔️ $(du -shb ${BACKUP_NEWFILE})"
-        find "${DIR_DATA_ROOT}/backup" -type f | grep -E "\/universe_[0-9]{10}.zip$" | sort | head -n -$BACKUP_VERSIONS | xargs -n1 rm -fv
+        if unzip -tqq "${BACKUP_NEWFILE}"; then
+            echo "  ✔️ $(du -shb "${BACKUP_NEWFILE}")"
+            find "${DIR_DATA_ROOT}/backup" -type f | grep -E "\/universe_[0-9]{10}.zip$" | sort | head -n -$BACKUP_VERSIONS | xargs -n1 rm -fv
+        else
+            echo "  ❌ Backup verification failed, skipping rotation."
+        fi
     fi
 else
     echo "💾 Backup disabled."
