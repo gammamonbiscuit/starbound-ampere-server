@@ -197,14 +197,14 @@ if [[ ${BACKUP_ENABLED,,} == true ]]; then
         BACKUP_NEWFILE="${DIR_DATA_ROOT}/backup/universe_$(date +%s).zip"
         pushd "${DIR_DATA_ROOT}" > /dev/null
         echo "  📁 Save file"
-        zip "${BACKUP_NEWFILE}" -9or "./storage" -x "*/starbound_server.log.*"
+        zip "${BACKUP_NEWFILE}" -1or "./storage" -x "*/starbound_server.log.*"
         if [[ ${BACKUP_MODS_MANUAL,,} == true ]]; then
             echo "  📁 Manual mods"
-            zip "${BACKUP_NEWFILE}" -9uor "./mods" -i "*.pak" -x "*/workshop-*.pak"
+            zip "${BACKUP_NEWFILE}" -1uor "./mods" -i "*.pak" -x "*/workshop-*.pak"
         fi
         if [[ ${BACKUP_MODS_WORKSHOP,,} == true ]]; then
             echo "  📁 Workshop mods"
-            zip "${BACKUP_NEWFILE}" -9uor "./mods" -i "*/workshop-*.pak"
+            zip "${BACKUP_NEWFILE}" -1uor "./mods" -i "*/workshop-*.pak"
         fi
         popd > /dev/null
         if unzip -tqq "${BACKUP_NEWFILE}"; then
