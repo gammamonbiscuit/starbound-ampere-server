@@ -211,6 +211,7 @@ if [[ ${BACKUP_ENABLED,,} == true ]]; then
             echo "  ✔️ $(du -shb "${BACKUP_NEWFILE}")"
             find "${DIR_DATA_ROOT}/backup" -type f | grep -E "\/universe_[0-9]{10}.zip$" | sort | head -n -$BACKUP_VERSIONS | xargs -n1 rm -fv
         else
+            mv "${BACKUP_NEWFILE}" "${BACKUP_NEWFILE/%.zip/.fail}"
             echo "  ❌ Backup verification failed, skipping rotation."
         fi
     fi
