@@ -74,15 +74,15 @@ RUN if [[ "$TARGETPLATFORM" == "linux/arm64" ]]; then \
     fi && \
     ASSET=$(echo "https://github.com/OpenStarbound/OpenStarbound/releases/download/${OPENSTARBOUND_VERSION:-latest}/OpenStarbound-Linux${ARM}-Clang-{Server,Client}" | sed -r "s/(download)\/(latest)/\2\/\1/") && \
     if [[ $(curl -sIw "%{http_code}" -o /dev/null -o /dev/null "${ASSET}.tar.lz") == "302302" ]]; then \
-        curl -LOO "${ASSET}.tar.lz" && \
+        curl -fLOO "${ASSET}.tar.lz" && \
         tarlz -xvf "OpenStarbound-Linux${ARM}-Clang-Server.tar.lz" && \
         tarlz -xvf "OpenStarbound-Linux${ARM}-Clang-Client.tar.lz"; \
     elif [[ $(curl -sIw "%{http_code}" -o /dev/null -o /dev/null "${ASSET}.zip") == "302302" ]]; then \
-        curl -LOO "${ASSET}.zip" && \
+        curl -fLOO "${ASSET}.zip" && \
         unzip "OpenStarbound-Linux${ARM}-Clang-*.zip" && \
         tar xvf "server.tar" && \
         tar xvf "client.tar"; \
-    elif [[ true ]]; then \
+    elif [[ -n "${ARM}" ]]; then \
         exit 0; \
     fi && \
     mv server_distribution/* /output/openstarbound/ && \
