@@ -507,8 +507,8 @@ if [[ ${LAUNCH_GAME,,} == true ]]; then
             # Use the parts to create the link's path
             # /data/mods/workshop-123456789-foobar.pak
             #                     (\2     ) (\3      )
-            # And then just create symlink with ln -r and both full paths, let ln to handle relative paths and have less regex madless lol
-            find "${DIR_WORKSHOP_CONTENT}" -type f -name "*.pak" | sed -r "s#^(.*/211820/([0-9]+)/(.*))\$#\"\1\" \"${DIR_DATA_ROOT}/mods/workshop-\2-\3\"#" | xargs -r -n2 ln -vfsr
+            # And then just create symlink with ln -r and both full paths, let ln to handle relative paths and have less regex madness lol
+            find "${DIR_WORKSHOP_CONTENT}" -mindepth 2 -maxdepth 2 -type f -name "*.pak" -print0 | sed -znr "s#^(.*/211820/([0-9]+)/(.*))\$#\1\x00${DIR_DATA_ROOT}/mods/workshop-\2-\3#p" | xargs -0 -r -n2 ln -vfsr
         fi
         echo "🎮 Launching Starbound..."
     fi
