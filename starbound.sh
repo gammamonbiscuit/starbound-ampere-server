@@ -272,7 +272,7 @@ STEAMCMD_PREPARE() {
 # https://steamdb.info/depot/533831/
 if [[ ${UPDATE_RETAIL_ASSET,,} == true ]]; then
     echo "🚧 Downloading Starbound asset..."
-    PATH_RETAIL_ASSET="${DIR_DATA_ROOT}/steam/steamcmd/linux64/steamapps/content/app_533830/depot_533831/assets/packed.pak"
+    PATH_RETAIL_ASSET="${DIR_STEAMCMD_ROOT}/linux64/steamapps/content/app_533830/depot_533831/assets/packed.pak"
     HASH_RETAIL_ASSET="fd2daa44332fa1b834ec6b52bdbf027235c4dcb8560aac9d265f7ab6d6d462fb"
     if [[ -f "${DIR_DATA_ROOT}/asset/packed.pak" ]] && echo "${HASH_RETAIL_ASSET} ${DIR_DATA_ROOT}/asset/packed.pak" | sha256sum --check --status; then
         echo "  ✔️ packed.pak already matches the pinned manifest."
@@ -285,7 +285,7 @@ if [[ ${UPDATE_RETAIL_ASSET,,} == true ]]; then
             CONTAINER_ABORT "Unable to download Starbound asset, file not found..."
         fi
         if echo "${HASH_RETAIL_ASSET} ${PATH_RETAIL_ASSET}" | sha256sum --check --status; then
-            cp -fv "${PATH_RETAIL_ASSET}" "${DIR_DATA_ROOT}/asset/packed.pak"
+            mv -fv "${PATH_RETAIL_ASSET}" "${DIR_DATA_ROOT}/asset/packed.pak"
             echo "  ✔️ Download finished."
         else
             echo "  ❌ Hash mismatch: $(sha256sum "${PATH_RETAIL_ASSET}")"
