@@ -424,7 +424,7 @@ if [[ ${UPDATE_WORKSHOP,,} == true ]]; then
         WORKSHOP_ALL_COUNT=$(echo $WORKSHOP_ALL, | tr -cd "," | wc -c)
         echo "  🔧 $WORKSHOP_ALL_COUNT item(s) to download."
         echo "    📖 $WORKSHOP_ALL"
-        echo "  🔧 Currently installed workshop mods: "$(find ${DIR_WORKSHOP_CONTENT}/* -type d | wc -l)
+        echo "  🔧 Currently installed workshop mods: "$(find "${DIR_WORKSHOP_CONTENT}" -mindepth 1 -maxdepth 1 -type d | wc -l)
         LOOP_COUNT=0
         LOOP_TMP_PREVIOUS_START=1
         LOOP_TMP_WORKSHOP_ID=""
